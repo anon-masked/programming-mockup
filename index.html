@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AttendEase — Attendance Management</title>
+<style>
+:root {
+  --navy:#4A1725; --blue:#B58A3A; --blue2:#96702D; --bg:#F4EFE6;
+  --white:#FBF8F1; --muted:#796F68; --line:#E3D8C8; --green:#54734F;
+  --green-bg:#E5EBDD; --red:#9B3D43; --red-bg:#F3E3E1; --amber:#9A6A22;
+  --amber-bg:#F3EAD5; --shadow:0 10px 30px rgba(74,23,37,.09);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--navy);color:#fff;padding:26px 18px;display:flex;flex-direction:column;gap:28px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:#B58A3A;display:grid;place-items:center;font-size:21px;font-weight:800}
+.brand-name{font-weight:800;font-size:18px;letter-spacing:.2px}
+.brand-sub{font-size:11px;color:#D8C9B8;margin-top:2px}
+.nav-label{font-size:10px;color:#C7B49D;font-weight:800;letter-spacing:1.5px;padding:0 12px;margin-bottom:8px}
+.nav{display:grid;gap:6px}
+.nav button{border:0;background:transparent;color:#E8DCCB;text-align:left;padding:12px 13px;border-radius:10px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
+.nav button:hover,.nav button.active{background:#6A2938;color:#fff}
+.nav .ico{width:20px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #8B6735;padding:18px 8px 0;color:#D8C9B8;font-size:12px;line-height:1.6}
+.demo-pill{display:inline-flex;align-items:center;gap:6px;background:#6A2938;color:#F1E5CE;border-radius:99px;padding:5px 9px;font-size:10px;font-weight:800;letter-spacing:.8px;margin-top:10px}
+.demo-dot{width:6px;height:6px;background:#60a5fa;border-radius:50%}
+.main{flex:1;min-width:0}
+.topbar{height:76px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}
+.topbar-title{font-weight:750;font-size:15px}
+.topbar-right{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#E8DCC7;color:#6A2938;display:grid;place-items:center;font-weight:800}
+.content{max-width:1400px;margin:auto;padding:30px 34px 50px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.eyebrow{color:var(--blue);font-size:11px;font-weight:850;letter-spacing:1.6px;margin-bottom:7px}
+h1{font-size:27px;line-height:1.2;margin:0 0 7px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue2);transform:translateY(-1px)}
+.btn-secondary{background:#EAE1D4;color:var(--navy)}.btn-secondary:hover{background:#DED2C2}
+.btn-danger{background:var(--red-bg);color:var(--red)}
+.btn-success{background:var(--green-bg);color:var(--green)}
+.btn-outline{background:var(--white);border:1px solid var(--line);color:var(--navy)}
+.btn-small{padding:7px 10px;font-size:11px;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 3px 12px rgba(20,33,61,.025)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:700}
+.stat-icon{width:34px;height:34px;border-radius:10px;background:#F1E8D8;display:grid;place-items:center;font-size:16px}
+.stat-value{font-size:29px;font-weight:850;margin-top:13px;letter-spacing:-.8px}
+.stat-note{font-size:11px;color:var(--muted);margin-top:3px}
+.grid-two{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 12px rgba(20,33,61,.025);overflow:hidden}
+.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-title{font-size:14px;font-weight:800}
+.panel-body{padding:20px}
+.progress-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:10px}
+.progress{height:9px;border-radius:20px;background:#E8DED0;overflow:hidden}
+.progress-fill{height:100%;background:var(--blue);border-radius:20px;transition:width .3s}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-action{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:15px;text-align:left;color:var(--navy)}
+.quick-action:hover{border-color:#B58A3A;background:#F8F3E9}
+.quick-action strong{display:block;font-size:13px;margin:8px 0 4px}
+.quick-action span{font-size:11px;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th{text-align:left;color:#88796D;font-size:10px;letter-spacing:1px;text-transform:uppercase;background:#F8F4EC;padding:13px 17px}
+td{padding:14px 17px;border-top:1px solid #EAE1D5;font-size:12px;vertical-align:middle}
+.student-name{font-weight:750;font-size:13px}
+.student-meta{color:var(--muted);font-size:11px;margin-top:3px}
+.status{display:inline-flex;align-items:center;border-radius:99px;padding:5px 9px;font-size:10px;font-weight:800}
+.status-active,.status-present{background:var(--green-bg);color:var(--green)}
+.status-inactive,.status-absent{background:#EEE8DE;color:#796F68}
+.status-late{background:var(--amber-bg);color:var(--amber)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.field{display:grid;gap:6px;margin-bottom:13px}
+.field label{font-size:11px;font-weight:800;color:#6B5550}
+.field input,.field select{width:100%;border:1px solid #DCCFBE;border-radius:9px;padding:11px 12px;outline:none;background:var(--white);color:var(--navy);font-size:13px}
+.field input:focus,.field select:focus{border-color:#B58A3A;box-shadow:0 0 0 3px #EFE3CA}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.search{flex:1;min-width:190px}
+.search input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--white);outline:none;font-size:12px}
+.filter{border:1px solid var(--line);background:var(--white);padding:10px 12px;border-radius:10px;color:var(--navy);font-size:12px}
+.hidden{display:none!important}
+.empty{text-align:center;padding:35px 15px;color:var(--muted);font-size:13px}
+.notice{background:#F1E8D8;border:1px solid #D8C39A;color:#6A2938;border-radius:11px;padding:12px 14px;font-size:11px;line-height:1.5;margin-bottom:16px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:18px;z-index:20}
+.modal{background:var(--white);width:min(100%,480px);border-radius:18px;box-shadow:0 25px 70px rgba(0,0,0,.25);overflow:hidden;max-height:92vh;overflow-y:auto}
+.modal-head{padding:19px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.modal-head h2{font-size:17px;margin:0}
+.close{border:0;background:#EEE8DE;border-radius:8px;width:30px;height:30px;font-size:18px;color:#796F68}
+.modal-body{padding:22px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 22px}
+.camera-modal{width:min(100%,650px)}
+.camera-area{position:relative;background:#24151A;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden}
+.camera-area video{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.camera-placeholder{color:#D0C0AF;text-align:center;z-index:1;padding:20px}
+.scan-overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.face-frame{width:min(42%,220px);height:72%;border:2px solid rgba(213,174,91,.95);border-radius:48% 48% 42% 42%;position:relative;box-shadow:0 0 0 999px rgba(36,21,26,.28)}
+.face-frame:before,.face-frame:after{content:"";position:absolute;left:12%;right:12%;height:2px;background:#D5AE5B;box-shadow:0 0 12px #D5AE5B;animation:scanline 2s linear infinite}
+.face-frame:before{top:0}.face-frame:after{display:none}
+@keyframes scanline{0%{top:5%}100%{top:95%}}
+.scan-corners{position:absolute;inset:-5px;border:2px solid transparent;border-radius:inherit}
+.camera-status{position:absolute;top:15px;left:15px;color:#FBF8F1;background:rgba(36,21,26,.78);padding:7px 10px;border-radius:8px;font-size:10px;letter-spacing:1px;z-index:3}
+.camera-bottom{padding:18px 22px 22px}
+.camera-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.camera-result{text-align:center;padding:15px 0 3px}
+.result-check{width:58px;height:58px;border-radius:50%;background:var(--green-bg);color:var(--green);display:grid;place-items:center;font-size:30px;margin:0 auto 10px;animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.5);opacity:0}80%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.countdown{font-size:26px;font-weight:850;color:#fff;position:absolute;z-index:4;text-shadow:0 2px 10px #000}
+.toast{position:fixed;right:22px;bottom:22px;background:#4A1725;color:#FBF8F1;padding:13px 17px;border-radius:11px;box-shadow:var(--shadow);font-size:12px;z-index:50;animation:pop .2s ease}
+.footer-note{color:#D0C0AF;font-size:10px;text-align:center;margin-top:24px}
+@media(max-width:900px){.sidebar{width:210px}.stats{grid-template-columns:repeat(2,1fr)}.grid-two{grid-template-columns:1fr}}
+@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:13px 14px;gap:12px}.brand{padding:0 4px}.nav-label,.sidebar-bottom{display:none}.nav{display:flex;overflow-x:auto}.nav button{white-space:nowrap;padding:9px 11px;font-size:12px}.topbar{height:58px;padding:0 17px}.content{padding:22px 15px 35px}.page-head{align-items:flex-start;flex-direction:column}.stats{gap:10px}.stat{padding:14px}.stat-value{font-size:24px}.quick-actions{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div><div class="brand-name">AttendEase</div><div class="brand-sub">Attendance Management</div></div>
+    </div>
+    <div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+        <button data-page="students"><span class="ico">♙</span>Students</button>
+        <button data-page="attendance"><span class="ico">▤</span>Attendance</button>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <div>Administrator workspace</div>
+      <div class="demo-pill"><span class="demo-dot"></span> PRESENTATION DEMO</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard overview</div>
+      <div class="topbar-right"><span id="todayLabel"></span><div class="avatar">AD</div><strong style="color:#14213d">Administrator</strong></div>
+    </header>
+
+    <section class="content" id="page-dashboard">
+      <div class="page-head">
+        <div><div class="eyebrow">OVERVIEW</div><h1>Administrator Dashboard</h1><p class="sub">Monitor your class attendance and student records.</p></div>
+        <button class="btn btn-primary" id="dashScanBtn">◉ &nbsp; Start Face Scan</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-top">REGISTERED STUDENTS <span class="stat-icon">♙</span></div><div class="stat-value" id="statStudents">0</div><div class="stat-note">Active student records</div></div>
+        <div class="stat"><div class="stat-top">PRESENT TODAY <span class="stat-icon">✓</span></div><div class="stat-value" id="statPresent">0</div><div class="stat-note">Recorded attendance today</div></div>
+        <div class="stat"><div class="stat-top">LATE TODAY <span class="stat-icon">◷</span></div><div class="stat-value" id="statLate">0</div><div class="stat-note">Marked late today</div></div>
+        <div class="stat"><div class="stat-top">ABSENT TODAY <span class="stat-icon">—</span></div><div class="stat-value" id="statAbsent">0</div><div class="stat-note">Not yet recorded today</div></div>
+      </div>
+      <div class="grid-two">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Today's attendance</div><span class="status status-present" id="attendancePercent">0% recorded</span></div>
+          <div class="panel-body">
+            <div class="progress-row"><strong>Attendance progress</strong><span id="progressText">0 of 0 students</span></div>
+            <div class="progress"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+            <p class="sub" style="font-size:11px;margin-top:12px">Attendance totals are calculated from active student records.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Quick actions</div></div>
+          <div class="panel-body">
+            <div class="quick-actions">
+              <button class="quick-action" id="quickAdd"><span style="font-size:20px">＋</span><strong>Register student</strong><span>Add a student record</span></button>
+              <button class="quick-action" id="quickScan"><span style="font-size:20px">◎</span><strong>Scan attendance</strong><span>Open camera preview</span></button>
+              <button class="quick-action" id="quickStudents"><span style="font-size:20px">♙</span><strong>Manage students</strong><span>Edit or deactivate records</span></button>
+              <button class="quick-action" id="quickHistory"><span style="font-size:20px">▤</span><strong>View attendance</strong><span>Review today's records</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <div class="panel-head"><div class="panel-title">Recent attendance</div><button class="btn btn-secondary btn-small" data-goto="attendance">View all</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Student</th><th>Student ID</th><th>Time</th><th>Status</th></tr></thead><tbody id="recentAttendance"></tbody></table></div>
+      </div>
+      <div class="footer-note">Presentation prototype · Student records are stored in this browser only.</div>
+    </section>
+
+    <section class="content hidden" id="page-students">
+      <div class="page-head">
+        <div><div class="eyebrow">STUDENT MANAGEMENT</div><h1>Students</h1><p class="sub">Register, edit, deactivate, reactivate, or remove student records.</p></div>
+        <button class="btn btn-primary" id="addStudentBtn">＋ Add student</button>
+      </div>
+      <div class="notice"><strong>Local demo storage:</strong> Student records are saved in this browser using localStorage. They are not synced to a server or shared with another device.</div>
+      <div class="toolbar">
+        <div class="search"><input id="studentSearch" placeholder="Search by student name, ID, or section…"></div>
+        <select class="filter" id="studentFilter"><option value="all">All students</option><option value="active">Active only</option><option value="inactive">Inactive only</option></select>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Student directory</div><span class="sub" id="studentCountLabel">0 records</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Student</th><th>Student ID</th><th>Section</th><th>Status</th><th>Actions</th></tr></thead><tbody id="studentsTable"></tbody></table></div>
+      </div>
+      <div class="footer-note">Deleting a student also removes their attendance records in this demo. Deactivation preserves attendance history.</div>
+    </section>
+
+    <section class="content hidden" id="page-attendance">
+      <div class="page-head">
+        <div><div class="eyebrow">RECORDS</div><h1>Attendance history</h1><p class="sub">Review attendance entries recorded during this browser demo.</p></div>
+        <button class="btn btn-primary" id="attendanceScanBtn">◉ &nbsp; Start Face Scan</button>
+      </div>
+      <div class="toolbar">
+        <div class="search"><input id="attendanceSearch" placeholder="Search by student name or ID…"></div>
+        <select class="filter" id="attendanceFilter"><option value="all">All statuses</option><option value="Present">Present</option><option value="Late">Late</option></select>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Attendance records</div><span class="sub" id="attendanceCountLabel">0 records</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Student</th><th>Student ID</th><th>Section</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody id="attendanceTable"></tbody></table></div>
+      </div>
+      <div class="footer-note">The scan in this prototype simulates a successful match; it does not identify a person's face.</div>
+    </section>
+  </main>
+</div>
+
+<!-- Student form -->
+<div class="modal-backdrop hidden" id="studentModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="studentModalTitle">Register student</h2><button class="close" data-close="studentModal">×</button></div>
+    <form id="studentForm">
+      <div class="modal-body">
+        <div class="field"><label for="formId">STUDENT ID</label><input id="formId" required maxlength="40" placeholder="e.g. 2026-001"></div>
+        <div class="field"><label for="formName">FULL NAME</label><input id="formName" required maxlength="100" placeholder="e.g. Juan Dela Cruz"></div>
+        <div class="field"><label for="formSection">SECTION</label><input id="formSection" required maxlength="60" placeholder="e.g. DIT 1-1"></div>
+        <div id="formError" style="color:#dc2626;font-size:11px;min-height:16px"></div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close="studentModal">Cancel</button><button type="submit" class="btn btn-primary">Save student</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Camera scan -->
+<div class="modal-backdrop hidden" id="cameraModal">
+  <div class="modal camera-modal">
+    <div class="modal-head"><div><h2>Facial attendance scan</h2><div class="sub" style="font-size:11px;margin-top:4px">Live camera preview · simulated recognition</div></div><button class="close" id="closeCamera">×</button></div>
+    <div class="modal-body" style="padding:0">
+      <div class="camera-area">
+        <video id="cameraVideo" autoplay muted playsinline class="hidden"></video>
+        <div class="camera-placeholder" id="cameraPlaceholder"><div style="font-size:38px;margin-bottom:10px">◎</div><strong>Camera preview</strong><div style="font-size:11px;margin-top:6px">Allow camera access when your browser asks.</div></div>
+        <div class="camera-status" id="cameraStatus">CAMERA NOT STARTED</div>
+        <div class="scan-overlay hidden" id="scanOverlay"><div class="face-frame"><div class="scan-corners"></div></div></div>
+        <div class="countdown hidden" id="countdown">5</div>
+      </div>
+      <div class="camera-bottom">
+        <div id="scanSetup">
+          <div class="notice" style="margin-bottom:13px"><strong>Presentation mode:</strong> Select a student to simulate the recognition result. No facial template is created or compared.</div>
+          <div class="field"><label for="scanStudent">STUDENT TO SIMULATE</label><select id="scanStudent"></select></div>
+          <div class="camera-controls"><button class="btn btn-secondary" id="enableCamera">Enable camera</button><button class="btn btn-primary" id="startScan">Start 5-second scan</button></div>
+        </div>
+        <div class="camera-result hidden" id="scanResult">
+          <div class="result-check">✓</div><h2 style="margin:0 0 5px;font-size:20px;color:#15803d">ATTENDANCE ADDED</h2>
+          <p id="resultText" class="sub"></p>
+          <button class="btn btn-primary" id="scanAgain" style="margin-top:14px">Scan another student</button>
+        </div>
+        <div id="scanMessage" style="font-size:11px;color:#64748b;margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hidden" id="confirmModal"></div>
+<div id="toastRoot"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "attendease_demo_v1";
+  const $ = id => document.getElementById(id);
+  let editingId = null;
+  let cameraStream = null;
+  let scanTimer = null;
+  let scanBusy = false;
+
+  const todayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  };
+  const timeText = value => new Date(value).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  const dateText = value => new Date(value).toLocaleDateString([], {year:"numeric",month:"short",day:"numeric"});
+  const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const loadData = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (parsed && Array.isArray(parsed.students) && Array.isArray(parsed.attendance)) return parsed;
+    } catch(e) {}
+    return {students:[],attendance:[]};
+  };
+  let data = loadData();
+  const save = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch(e) { toast("Could not save browser data. Storage may be full or unavailable."); }
+  };
+  const activeStudents = () => data.students.filter(s => s.active);
+  const todayAttendance = () => data.attendance.filter(a => a.date === todayKey());
+  const statusClass = status => status === "Present" ? "status-present" : status === "Late" ? "status-late" : "status-absent";
+  function toast(message) {
+    const node = document.createElement("div"); node.className="toast"; node.textContent=message;
+    $("toastRoot").appendChild(node); setTimeout(()=>node.remove(),2800);
+  }
+  function switchPage(page) {
+    ["dashboard","students","attendance"].forEach(p => $("page-"+p).classList.toggle("hidden",p!==page));
+    document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+    $("topbarTitle").textContent = page==="dashboard" ? "Dashboard overview" : page==="students" ? "Student management" : "Attendance records";
+    render();
+  }
+  document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
+  document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.goto)));
+  $("todayLabel").textContent = new Date().toLocaleDateString([], {weekday:"short",month:"short",day:"numeric",year:"numeric"});
+
+  function renderDashboard() {
+    const active = activeStudents(), records=todayAttendance();
+    const present=records.filter(a=>a.status==="Present").length, late=records.filter(a=>a.status==="Late").length;
+    const recorded=new Set(records.map(a=>a.studentId)).size;
+    const absent=Math.max(0,active.length-recorded);
+    const pct=active.length ? Math.round(recorded/active.length*100) : 0;
+    $("statStudents").textContent=active.length;
+    $("statPresent").textContent=present;
+    $("statLate").textContent=late;
+    $("statAbsent").textContent=absent;
+    $("attendancePercent").textContent=pct+"% recorded";
+    $("progressText").textContent=`${recorded} of ${active.length} students`;
+    $("progressFill").style.width=pct+"%";
+    const recent=[...records].sort((a,b)=>b.timestamp-a.timestamp).slice(0,5);
+    $("recentAttendance").innerHTML=recent.length ? recent.map(a=>`
+      <tr><td><div class="student-name">${escapeHTML(a.name)}</div><div class="student-meta">${escapeHTML(a.section)}</div></td>
+      <td>${escapeHTML(a.studentId)}</td><td>${timeText(a.timestamp)}</td>
+      <td><span class="status ${statusClass(a.status)}">${a.status}</span></td></tr>`).join("") :
+      `<tr><td colspan="4" class="empty">No attendance recorded today yet.</td></tr>`;
+  }
+  function renderStudents() {
+    const query=$("studentSearch").value.trim().toLowerCase(), filter=$("studentFilter").value;
+    const list=data.students.filter(s => {
+      const match=[s.id,s.name,s.section].some(v=>String(v).toLowerCase().includes(query));
+      return match && (filter==="all" || (filter==="active" ? s.active : !s.active));
+    }).sort((a,b)=>a.name.localeCompare(b.name));
+    $("studentCountLabel").textContent=`${list.length} record${list.length===1?"":"s"}`;
+    $("studentsTable").innerHTML=list.length ? list.map(s=>`
+      <tr>
+        <td><div class="student-name">${escapeHTML(s.name)}</div><div class="student-meta">Student record</div></td>
+        <td>${escapeHTML(s.id)}</td><td>${escapeHTML(s.section)}</td>
+        <td><span class="status ${s.active?"status-active":"status-inactive"}">${s.active?"Active":"Inactive"}</span></td>
+        <td><div class="actions">
+          <button class="btn btn-outline btn-small" data-edit="${escapeHTML(s.id)}">Edit</button>
+          <button class="btn ${s.active?"btn-secondary":"btn-success"} btn-small" data-toggle="${escapeHTML(s.id)}">${s.active?"Deactivate":"Reactivate"}</button>
+          <button class="btn btn-danger btn-small" data-delete="${escapeHTML(s.id)}">Delete</button>
+        </div></td>
+      </tr>`).join("") : `<tr><td colspan="5" class="empty">No students found. Add a student to get started.</td></tr>`;
+    $("studentsTable").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openStudentForm(b.dataset.edit)));
+    $("studentsTable").querySelectorAll("[data-toggle]").forEach(b=>b.addEventListener("click",()=>toggleStudent(b.dataset.toggle)));
+    $("studentsTable").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteStudent(b.dataset.delete)));
+  }
+  function renderAttendance() {
+    const q=$("attendanceSearch").value.trim().toLowerCase(), f=$("attendanceFilter").value;
+    const list=[...data.attendance].filter(a=>([a.name,a.studentId,a.section].some(v=>String(v).toLowerCase().includes(q))) && (f==="all"||a.status===f)).sort((a,b)=>b.timestamp-a.timestamp);
+    $("attendanceCountLabel").textContent=`${list.length} record${list.length===1?"":"s"}`;
+    $("attendanceTable").innerHTML=list.length ? list.map(a=>`
+      <tr><td><div class="student-name">${escapeHTML(a.name)}</div></td><td>${escapeHTML(a.studentId)}</td>
+      <td>${escapeHTML(a.section)}</td><td>${dateText(a.timestamp)}</td><td>${timeText(a.timestamp)}</td>
+      <td><span class="status ${statusClass(a.status)}">${a.status}</span></td></tr>`).join("") :
+      `<tr><td colspan="6" class="empty">No attendance records match your search.</td></tr>`;
+  }
+  function render() { renderDashboard(); renderStudents(); renderAttendance(); }
+  $("studentSearch").addEventListener("input",renderStudents);
+  $("studentFilter").addEventListener("change",renderStudents);
+  $("attendanceSearch").addEventListener("input",renderAttendance);
+  $("attendanceFilter").addEventListener("change",renderAttendance);
+
+  function openStudentForm(id=null) {
+    editingId=id;
+    const s=id ? data.students.find(x=>x.id===id) : null;
+    $("studentModalTitle").textContent=s?"Edit student":"Register student";
+    $("formId").value=s?.id||""; $("formName").value=s?.name||""; $("formSection").value=s?.section||"";
+    $("formId").disabled=false; $("formError").textContent="";
+    $("studentModal").classList.remove("hidden");
+    setTimeout(()=>$("formId").focus(),50);
+  }
+  function closeStudentForm() { $("studentModal").classList.add("hidden"); editingId=null; }
+  $("addStudentBtn").addEventListener("click",()=>openStudentForm());
+  $("quickAdd").addEventListener("click",()=>{switchPage("students");openStudentForm();});
+  $("studentForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const id=$("formId").value.trim(), name=$("formName").value.trim(), section=$("formSection").value.trim();
+    if(!id||!name||!section){$("formError").textContent="Please complete all fields.";return;}
+    const duplicate=data.students.some(s=>s.id.toLowerCase()===id.toLowerCase() && s.id!==editingId);
+    if(duplicate){$("formError").textContent="That student ID is already registered.";return;}
+    if(editingId) {
+      const s=data.students.find(x=>x.id===editingId);
+      if(s) {
+        const oldId=s.id;
+        s.id=id;s.name=name;s.section=section;
+        data.attendance.forEach(a=>{if(a.studentId===oldId){a.studentId=id;a.name=name;a.section=section;}});
+      }
+      toast("Student information updated.");
+    } else {
+      data.students.push({id,name,section,active:true,createdAt:Date.now()});
+      toast("Student registered successfully.");
+    }
+    save();closeStudentForm();render();
+  });
+  function toggleStudent(id) {
+    const s=data.students.find(x=>x.id===id); if(!s)return;
+    s.active=!s.active;save();render();
+    toast(s.active?"Student reactivated.":"Student deactivated. Attendance history preserved.");
+  }
+  function deleteStudent(id) {
+    const s=data.students.find(x=>x.id===id);if(!s)return;
+    if(!confirm(`Delete ${s.name} (${s.id})? This also deletes their attendance records in this browser demo.`))return;
+    data.students=data.students.filter(x=>x.id!==id);
+    data.attendance=data.attendance.filter(a=>a.studentId!==id);
+    save();render();toast("Student and demo attendance records deleted.");
+  }
+  document.querySelectorAll("[data-close='studentModal']").forEach(b=>b.addEventListener("click",closeStudentForm));
+  $("studentModal").addEventListener("click",e=>{if(e.target===$("studentModal"))closeStudentForm();});
+  $("quickStudents").addEventListener("click",()=>switchPage("students"));
+  $("quickHistory").addEventListener("click",()=>switchPage("attendance"));
+
+  function populateScanStudents() {
+    const list=activeStudents();
+    $("scanStudent").innerHTML=list.length ? list.map(s=>`<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)} — ${escapeHTML(s.id)}</option>`).join("") : `<option value="">No active students registered</option>`;
+    $("startScan").disabled=!list.length;
+  }
+  async function openCamera() {
+    $("cameraModal").classList.remove("hidden");
+    $("scanSetup").classList.remove("hidden");$("scanResult").classList.add("hidden");
+    $("scanOverlay").classList.add("hidden");$("countdown").classList.add("hidden");
+    $("scanMessage").textContent="Camera access is optional for this visual simulation.";
+    populateScanStudents();
+  }
+  async function enableCamera() {
+    if(!navigator.mediaDevices?.getUserMedia){$("scanMessage").textContent="Camera access is unavailable in this browser. You can still run the presentation simulation.";return;}
+    try {
+      cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+      $("cameraVideo").srcObject=cameraStream;$("cameraVideo").classList.remove("hidden");
+      $("cameraPlaceholder").classList.add("hidden");$("cameraStatus").textContent="CAMERA READY";
+      $("scanMessage").textContent="Camera preview active. Select a student and start the demo scan.";
+    } catch(err) {
+      $("scanMessage").textContent="Camera permission was not granted. You can still run the presentation simulation.";
+      $("cameraStatus").textContent="PREVIEW UNAVAILABLE";
+    }
+  }
+  function addAttendance(student) {
+    const date=todayKey();
+    const existing=data.attendance.find(a=>a.studentId===student.id && a.date===date);
+    if(existing) return false;
+    const timestamp=Date.now();
+    data.attendance.push({studentId:student.id,name:student.name,section:student.section,status:"Present",timestamp,date});
+    save();render();return true;
+  }
+  function startScan() {
+    if(scanBusy)return;
+    const id=$("scanStudent").value, student=data.students.find(s=>s.id===id && s.active);
+    if(!student){$("scanMessage").textContent="Register or activate a student before scanning.";return;}
+    const already=data.attendance.some(a=>a.studentId===student.id && a.date===todayKey());
+    if(already){$("scanMessage").textContent="This student already has an attendance record today.";return;}
+    scanBusy=true;$("scanSetup").classList.remove("hidden");$("scanResult").classList.add("hidden");
+    $("scanOverlay").classList.remove("hidden");$("countdown").classList.remove("hidden");
+    $("cameraStatus").textContent="SIMULATED FACE MATCH";
+    let remaining=5;$("countdown").textContent=remaining;
+    $("startScan").disabled=true;
+    scanTimer=setInterval(()=>{
+      remaining--;
+      if(remaining>0){$("countdown").textContent=remaining;}
+      else {
+        clearInterval(scanTimer);scanTimer=null;scanBusy=false;
+        const ok=addAttendance(student);
+        $("scanOverlay").classList.add("hidden");$("countdown").classList.add("hidden");
+        $("scanSetup").classList.add("hidden");$("scanResult").classList.remove("hidden");
+        $("cameraStatus").textContent=ok?"ATTENDANCE RECORDED":"ALREADY RECORDED";
+        $("resultText").textContent=ok?`${student.name} · ${student.id} · ${timeText(Date.now())}`:`${student.name} already has attendance recorded today.`;
+        $("scanAgain").textContent="Scan another student";
+        $("scanMessage").textContent="";
+      }
+    },1000);
+  }
+  function closeCamera() {
+    if(scanTimer){clearInterval(scanTimer);scanTimer=null;}scanBusy=false;
+    if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+    $("cameraVideo").srcObject=null;$("cameraVideo").classList.add("hidden");
+    $("cameraPlaceholder").classList.remove("hidden");$("cameraStatus").textContent="CAMERA NOT STARTED";
+    $("cameraModal").classList.add("hidden");
+  }
+  $("dashScanBtn").addEventListener("click",openCamera);
+  $("quickScan").addEventListener("click",openCamera);
+  $("attendanceScanBtn").addEventListener("click",openCamera);
+  $("enableCamera").addEventListener("click",enableCamera);
+  $("startScan").addEventListener("click",startScan);
+  $("closeCamera").addEventListener("click",closeCamera);
+  $("scanAgain").addEventListener("click",()=>{
+    $("scanResult").classList.add("hidden");$("scanSetup").classList.remove("hidden");
+    $("cameraStatus").textContent=cameraStream?"CAMERA READY":"CAMERA NOT STARTED";
+    $("scanMessage").textContent="Select another active student to simulate attendance.";
+    populateScanStudents();
+  });
+  $("cameraModal").addEventListener("click",e=>{if(e.target===$("cameraModal"))closeCamera();});
+  $("dashScanBtn").addEventListener("click",populateScanStudents);
+
+  render();
+})();
+</script>
+</body>
+</html>
